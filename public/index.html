@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MCP Groq Server Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="glass-bg"></div>
+  
+  <div class="app-container">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="logo-area">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="logo-text">
+          <h1>Groq MCP Server</h1>
+          <span>Panel de Administración y Control</span>
+        </div>
+      </div>
+      <div class="status-indicator">
+        <span class="status-dot green" id="status-dot"></span>
+        <span class="status-text" id="status-text">Conectado (WS)</span>
+      </div>
+    </header>
+
+    <!-- Main Grid Layout -->
+    <main class="dashboard-grid">
+      
+      <!-- Panel Izquierdo: Configuración e Info -->
+      <section class="card config-card">
+        <div class="card-header">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <h2>Configuración del Servidor</h2>
+        </div>
+        <div class="card-tabs">
+          <button type="button" class="tab-btn active" data-tab="tab-general">General</button>
+          <button type="button" class="tab-btn" data-tab="tab-connections">Connections</button>
+        </div>
+        <div class="card-body">
+          <form id="config-form">
+            <!-- PESTAÑA: GENERAL -->
+            <div id="tab-general" class="tab-pane active">
+              <div class="form-group">
+                <label for="transportMode">Modo de Transporte MCP</label>
+                <div class="select-wrapper">
+                  <select id="transportMode" required>
+                    <option value="sse">HTTP / SSE (Recomendado para Web/Inspector)</option>
+                    <option value="stdio">Console / STDIO (Para clientes como Claude Desktop)</option>
+                  </select>
+                </div>
+                <p class="form-help">Nota: Cambiar el transporte requiere reiniciar el proceso del servidor.</p>
+              </div>
+
+              <div class="form-group">
+                <label for="port">Puerto de la API / GUI</label>
+                <input type="number" id="port" min="1024" max="65535" required>
+              </div>
+
+              <div class="form-group">
+                <label for="llmProvider">Proveedor de LLM</label>
+                <div class="select-wrapper">
+                  <select id="llmProvider" required>
+                    <option value="groq">Groq API Cloud</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="llmApiKey">LLM API Key</label>
+                <div class="password-input-container">
+                  <input type="password" id="llmApiKey" placeholder="sk_... o gsk_...">
+                  <button type="button" class="btn-toggle-pass" id="toggle-pass-btn">
+                    <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="llmModel">Modelo LLM Predeterminado</label>
+                <div class="select-wrapper">
+                  <select id="llmModel">
+                    <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Recomendado)</option>
+                    <option value="llama3-8b-8192">llama3-8b-8192 (Rápido)</option>
+                    <option value="mixtral-8x7b-32768">mixtral-8x7b-32768 (Razonamiento)</option>
+                    <option value="gemma2-9b-it">gemma2-9b-it (Google Gemma 2)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- PESTAÑA: CONNECTIONS -->
+            <div id="tab-connections" class="tab-pane">
+              <p class="tab-description">Activa o desactiva las categorías de información del sistema que autorizas compartir con los clientes MCP.</p>
+              
+              <div class="toggle-group">
+                <div class="toggle-item">
+                  <div class="toggle-label-container">
+                    <span class="toggle-title">🖥️ CPU Info & Load</span>
+                    <span class="toggle-desc">Modelo, núcleos, velocidad actual y temperatura.</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="sharedInfo-cpu" checked>
+                    <span class="slider-round"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-item">
+                  <div class="toggle-label-container">
+                    <span class="toggle-title">💾 Memoria RAM & Swap</span>
+                    <span class="toggle-desc">Uso de RAM física, disponible y espacio swap.</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="sharedInfo-memory" checked>
+                    <span class="slider-round"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-item">
+                  <div class="toggle-label-container">
+                    <span class="toggle-title">💿 Discos & Almacenamiento</span>
+                    <span class="toggle-desc">Tamaños de particiones, uso y puntos de montaje.</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="sharedInfo-disk" checked>
+                    <span class="slider-round"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-item">
+                  <div class="toggle-label-container">
+                    <span class="toggle-title">🌐 Interfaces de Red & Latencia</span>
+                    <span class="toggle-desc">Direcciones IP, operabilidad y latencia (ping).</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="sharedInfo-network" checked>
+                    <span class="slider-round"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-item">
+                  <div class="toggle-label-container">
+                    <span class="toggle-title">📊 Monitor de Procesos</span>
+                    <span class="toggle-desc">Resumen e identificación de procesos activos.</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="sharedInfo-processes" checked>
+                    <span class="slider-round"></span>
+                  </label>
+                </div>
+
+                <div class="toggle-item">
+                  <div class="toggle-label-container">
+                    <span class="toggle-title">🤖 Integración con LLM (ask_llm)</span>
+                    <span class="toggle-desc">Permite enviar prompts externos al modelo configurado.</span>
+                  </div>
+                  <label class="switch">
+                    <input type="checkbox" id="sharedInfo-llm" checked>
+                    <span class="slider-round"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="save-config-btn">Guardar Cambios</button>
+          </form>
+
+          <div class="restart-warning hidden" id="restart-warning">
+            <svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <div class="warning-text">
+              <strong>¡Reinicio Requerido!</strong> Has cambiado el puerto o el transporte. Reinicia el servidor en tu consola para aplicar estos cambios.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel Derecho Superior: Probador de Herramientas -->
+      <section class="card tester-card">
+        <div class="card-header">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+          <h2>Simulador de Herramientas MCP</h2>
+        </div>
+        <div class="card-body">
+          <div class="tester-controls">
+            <div class="form-group">
+              <label for="tool-select">Selecciona la Herramienta</label>
+              <div class="select-wrapper">
+                <select id="tool-select">
+                  <option value="get_cpu_info">get_cpu_info</option>
+                  <option value="get_memory_info">get_memory_info</option>
+                  <option value="get_disk_info">get_disk_info</option>
+                  <option value="get_network_info">get_network_info</option>
+                  <option value="get_network_latency">get_network_latency</option>
+                  <option value="get_process_summary">get_process_summary</option>
+                  <option value="get_top_processes">get_top_processes</option>
+                  <option value="search_process">search_process</option>
+                  <option value="ask_llm">ask_llm (LLM Ask)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dynamic Argument Forms -->
+            <div id="arguments-container" class="arguments-container">
+              <!-- Content loaded dynamically by JS -->
+            </div>
+
+            <button type="button" class="btn btn-secondary" id="execute-tool-btn">Ejecutar Herramienta</button>
+          </div>
+
+          <div class="tester-output">
+            <div class="output-header">
+              <span>Resultado JSON:</span>
+              <span id="executing-badge" class="badge hidden">Ejecutando...</span>
+            </div>
+            <pre class="json-display" id="tool-result-display">/* Selecciona una herramienta y ejecútala para ver el resultado aquí */</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel Derecho Inferior: Consola de Logs -->
+      <section class="card logs-card">
+        <div class="card-header">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9M3 20v-8a2 2 0 0 1 2-2h4M3 12h6M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14M17 12h2M17 16h2"/>
+          </svg>
+          <h2>Terminal de Logs en Tiempo Real</h2>
+          <div class="log-actions">
+            <button id="clear-logs-btn" class="btn-icon" title="Limpiar Consola">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+              </svg>
+            </button>
+            <label class="toggle-switch">
+              <input type="checkbox" id="autoscroll-chk" checked>
+              <span class="slider"></span>
+              <span class="toggle-label">Auto-scroll</span>
+            </label>
+          </div>
+        </div>
+        <div class="card-body terminal-body">
+          <div class="terminal" id="terminal-console">
+            <div class="log-line system">[SYSTEM] Conectando con el servidor de logs...</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
